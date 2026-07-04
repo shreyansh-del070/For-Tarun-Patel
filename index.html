@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For Tarun</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Cinzel:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-a: #11141a;
+    --bg-b: #05070a;
+    --ivory: #efe7d4;
+    --ivory-shadow: #ddd0ac;
+    --ivory-flap: #e6dabb;
+    --gold: #c9a24a;
+    --gold-soft: #ddc07d;
+    --bordeaux: #5e1c26;
+    --bordeaux-dark: #451319;
+    --ink: #26221c;
+    --paper: #faf5e9;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html,body{
+    margin:0; padding:0; width:100%; height:100%;
+    background: radial-gradient(ellipse at 50% 25%, var(--bg-a), var(--bg-b) 78%);
+    font-family: 'Cormorant Garamond', serif;
+    overflow:hidden;
+  }
+
+  .stage{
+    position:relative;
+    width:100%;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .stage::before{
+    content:"";
+    position:absolute; inset:0;
+    background: radial-gradient(circle at 50% 42%, rgba(201,162,74,0.07), transparent 62%);
+    pointer-events:none;
+  }
+
+  .hint{
+    position:absolute;
+    top:13%;
+    left:50%;
+    transform: translateX(-50%);
+    color: var(--gold-soft);
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.8;
+    transition: opacity 0.5s ease;
+    text-align:center;
+    white-space:nowrap;
+  }
+  .stage.open .hint{ opacity:0; }
+
+  .envelope-wrap{
+    position:relative;
+    width: min(380px, 80vw);
+    height: min(250px, 54vw);
+    perspective: 1500px;
+    transition: transform 0.8s cubic-bezier(.6,.02,.2,1);
+  }
+  .stage.open .envelope-wrap{ transform: translateY(40px) scale(0.9); }
+
+  .envelope{ position:absolute; inset:0; cursor:pointer; }
+
+  .env-back{
+    position:absolute; inset:0;
+    background: linear-gradient(180deg, var(--ivory) 0%, var(--ivory-shadow) 100%);
+    border-radius: 3px;
+    box-shadow:
+      0 24px 50px rgba(0,0,0,0.5),
+      0 0 0 1px rgba(201,162,74,0.4);
+  }
+
+  .env-pocket{ position:absolute; inset:0; overflow:hidden; border-radius:3px; }
+  .env-pocket::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:50%;
+    background: linear-gradient(120deg, transparent 49.4%, rgba(0,0,0,0.07) 50%);
+  }
+  .env-pocket::after{
+    content:""; position:absolute; right:0; top:0; bottom:0; width:50%;
+    background: linear-gradient(-120deg, transparent 49.4%, rgba(0,0,0,0.07) 50%);
+  }
+
+  .env-bottom-shade{
+    position:absolute; inset:0;
+    clip-path: polygon(0 100%, 50% 42%, 100% 100%);
+    background: rgba(0,0,0,0.05);
+  }
+
+  .env-flap{
+    position:absolute; top:0; left:0; right:0; height:62%;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    background: linear-gradient(160deg, var(--ivory-flap), var(--ivory-shadow));
+    transform-origin: top center;
+    transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(.6,.02,.2,1);
+    z-index:6;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.4) inset;
+  }
+  .stage.open .env-flap{ transform: rotateX(180deg); }
+
+  .env-flap::after{
+    content:"";
+    position:absolute;
+    top:10px; left:10px; right:10px; bottom:26px;
+    border: 1px solid rgba(201,162,74,0.35);
+    clip-path: polygon(2% 5%, 98% 5%, 50% 97%);
+  }
+
+  .seal{
+    position:absolute; left:50%; top:46%;
+    width:60px; height:60px;
+    transform: translate(-50%,-50%);
+    border-radius:50%;
+    background: radial-gradient(circle at 34% 28%, #7c2a35, var(--bordeaux) 55%, var(--bordeaux-dark) 100%);
+    box-shadow: 0 5px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(201,162,74,0.5);
+    z-index:8;
+    display:flex; align-items:center; justify-content:center;
+    transition: transform 0.5s ease, opacity 0.5s ease;
+  }
+  .seal .monogram{
+    font-family:'Cinzel', serif;
+    font-size:22px;
+    color: var(--gold-soft);
+    font-weight:600;
+    transform: translateY(-1px);
+  }
+  .stage.open .seal{ transform: translate(-50%,-50%) scale(0.3) rotate(35deg); opacity:0; }
+  .envelope:hover .seal{ transform: translate(-50%,-50%) scale(1.07); }
+  .stage.open .envelope:hover .seal{ transform: translate(-50%,-50%) scale(0.3) rotate(35deg); }
+
+  .letter{
+    position:absolute;
+    left:50%; top:6%;
+    width: min(460px, 88vw);
+    max-height: 86vh;
+    transform: translate(-50%, 40px) scale(0.55);
+    opacity:0;
+    background: var(--paper);
+    border-radius: 2px;
+    padding: 46px 46px 38px;
+    box-shadow:
+      0 30px 70px rgba(0,0,0,0.5),
+      0 0 0 1px rgba(201,162,74,0.45);
+    color: var(--ink);
+    z-index:3;
+    pointer-events:none;
+    transition: transform 0.9s cubic-bezier(.2,.75,.3,1) 0.25s, opacity 0.6s ease 0.25s;
+    overflow-y:auto;
+  }
+  .stage.open .letter{
+    transform: translate(-50%, 0) scale(1);
+    opacity:1;
+    pointer-events:auto;
+    z-index:20;
+  }
+
+  .letter-frame{
+    border: 1px solid rgba(201,162,74,0.4);
+    padding: 30px 30px 24px;
+    position:relative;
+  }
+
+  .eyebrow{
+    text-align:center;
+    font-family:'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .divider{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin: 10px 0 22px;
+    color: var(--gold);
+  }
+  .divider .line{ height:1px; width:46px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .divider svg{ width:14px; height:14px; }
+
+  .salutation{
+    font-family:'Playfair Display', serif;
+    font-style: italic;
+    font-weight:500;
+    font-size: clamp(24px, 4.2vw, 30px);
+    text-align:center;
+    margin: 0 0 22px;
+    color: var(--ink);
+  }
+
+  .letter p{
+    font-size: clamp(18px, 2.6vw, 21px);
+    line-height: 1.75;
+    margin: 0 0 16px;
+    color: #362f26;
+    text-align: justify;
+  }
+
+  .letter p:first-of-type::first-letter{
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6em;
+    font-weight:600;
+    float:left;
+    line-height:0.8;
+    padding: 6px 8px 0 0;
+    color: var(--bordeaux);
+  }
+
+  .wish-line{
+    text-align:center;
+    font-family:'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(20px, 3vw, 24px);
+    color: var(--bordeaux);
+    letter-spacing: 0.02em;
+    margin: 24px 0 6px;
+  }
+
+  .birthday-line{
+    text-align:center;
+    font-family:'Cinzel', serif;
+    font-weight:600;
+    font-size: clamp(20px, 3.2vw, 25px);
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    margin: 4px 0 26px;
+  }
+
+  .signature{
+    text-align:right;
+    font-family:'Playfair Display', serif;
+    font-style: italic;
+    font-size: 20px;
+    color: #4a4136;
+    white-space: nowrap;
+    overflow-x: auto;
+  }
+  .signature .names{
+    font-weight:400;
+    font-size: 15px;
+    color: var(--bordeaux);
+  }
+
+  .close-btn{
+    display:block;
+    margin: 30px auto 0;
+    border: 1px solid rgba(201,162,74,0.7);
+    color: var(--gold-soft);
+    background: var(--bordeaux-dark);
+    font-family:'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 12px 26px;
+    border-radius: 2px;
+    cursor:pointer;
+    transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
+  }
+  .close-btn:hover{ background: var(--bordeaux); color:#f2e2c0; transform: translateY(-1px); }
+
+  @media (prefers-reduced-motion: reduce){
+    .envelope-wrap, .env-flap, .seal, .letter{ transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="hint">A letter awaits</div>
+
+  <div class="envelope-wrap">
+    <div class="envelope" id="envelope">
+      <div class="env-back"></div>
+      <div class="env-pocket"></div>
+      <div class="env-bottom-shade"></div>
+      <div class="env-flap"></div>
+      <div class="seal"><span class="monogram">T</span></div>
+    </div>
+  </div>
+
+  <div class="letter" id="letter">
+    <div class="letter-frame">
+      <div class="eyebrow">Take us to Bali if you're a friend</div>
+      <div class="divider">
+        <span class="line"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 3 L14 10.5 L21 12 L14 13.5 L12 21 L10 13.5 L3 12 L10 10.5 Z"/></svg>
+        <span class="line"></span>
+      </div>
+
+      <p class="salutation">Dear Tarun Patel,</p>
+
+      <p>In the utilitarian systems, our end goal is to maximise happiness. We wish you to be blessed with happiness in abundance, which otherwise is a rare commodity.</p>
+
+      <p>May you fill your heart with everything good that is there to experience.</p>
+
+      <p class="wish-line">Live, Love and Laugh.</p>
+      <p class="birthday-line">Happy&nbsp;Birthday&nbsp;!!!</p>
+
+      <p class="signature">— <span class="names">Logically, Ashish and Shreyansh</span></p>
+
+      <button class="close-btn" id="closeBtn">Seal it back up</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const envelope = document.getElementById('envelope');
+  const closeBtn = document.getElementById('closeBtn');
+
+  envelope.addEventListener('click', () => stage.classList.add('open'));
+  closeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    stage.classList.remove('open');
+  });
+</script>
+
+</body>
+</html>
